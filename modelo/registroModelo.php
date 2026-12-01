@@ -20,7 +20,7 @@
             $password = $this->db->real_escape_string($password);
 
             $sql = "INSERT INTO usuarios (nombres, apellidos, id_tipo, email, password)
-                    VALUES ('$nombres', '$apellidos', 3, '$email', '$password')";
+                    VALUES ('$nombres', '$apellidos', 2, '$email', '$password')";
             return $bd->abc($sql);
         }
     }
