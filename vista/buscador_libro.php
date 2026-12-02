@@ -1,87 +1,92 @@
 <?php
-$libros = (isset($data["libros"]) && is_array($data["libros"])) ? $data["libros"] : [];
-$esAdmin = isset($esAdmin) ? (bool)$esAdmin : false;
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+$id_tipo_sesion = isset($_SESSION['id_tipo']) ? (int)$_SESSION['id_tipo'] : 2;
+$parametro_actual = isset($parametro_busqueda) ? $parametro_busqueda : ($_POST['txt_parametro'] ?? '');
 ?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Buscador de Libros</title>
     <link rel="stylesheet" href="../framework/bootstrap-4.5.2-dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="../vista/estilo.css">
+    <title>Catálogo de Libros</title>
 </head>
 <body>
-<div class="container mt-5 p-4 shadow-sm" style="background-color: #f8f9fa; border: 1px solid #ced4da;">
-    <form method="POST">
-        <div class="row">
-            <div class="col-md-12 text-center">
-                <h3 class="font-weight-bold">Buscador de Libros</h3>
-            </div>
+<div class="container mt-5" style="max-width: 980px;">
+    <div class="p-4 caja-biblio">
+        <div class="d-flex justify-content-between align-items-center flex-wrap mb-3">
+            <h4 class="titulo-biblio m-0">CATÁLOGO DE LIBROS</h4>
+            <a href="menuControlador.php" class="btn btn-sm btn-outline-secondary">Menú</a>
         </div>
 
-        <div class="row mt-3">
-            <div class="col-md-12">
-                <label>Parámetro (ISBN, título, autor o categoría):</label>
-                <input class="form-control" type="text" name="txt_parametro" placeholder="Escribe para buscar..." value="<?php echo isset($_POST['txt_parametro']) ? htmlspecialchars($_POST['txt_parametro']) : ''; ?>" autofocus>
+        <form method="POST" class="mb-4">
+            <div class="form-group">
+                <label for="txt_parametro">Buscar por título, autor, categoría o ISBN:</label>
+                <input type="text"
+                       class="form-control"
+                       id="txt_parametro"
+                       name="txt_parametro"
+                       value="<?php echo htmlspecialchars($parametro_actual); ?>"
+                       placeholder="Ej. El Resplandor, Terror, Tolkien...">
             </div>
-        </div>
+            <button type="submit" name="btn_buscar" class="btn btn-oak mr-2 mb-2">Buscar</button>
+            <?php if ($id_tipo_sesion === 1): ?>
+                <a href="libro_abcControlador.php" class="btn btn-sage mr-2 mb-2">Nuevo Libro</a>
+            <?php else: ?>
+                <a href="prestamo_abcControlador.php" class="btn btn-amber mr-2 mb-2">Solicitar Préstamo</a>
+            <?php endif; ?>
+        </form>
 
-        <div class="row mt-3 mb-3">
-            <div class="col-md-12">
-                <button class="btn btn-primary mr-2" name="btn_buscar" type="submit" style="width:150px;">Buscar</button>
-                <?php if ($esAdmin): ?>
-                    <a href="libro_abcControlador.php" class="btn btn-success mr-2">Nuevo Libro</a>
-                <?php endif; ?>
-                <a href="menuControlador.php" class="btn btn-dark">Menú</a>
-            </div>
-        </div>
-
-        <div class="table-responsive" style="max-height:320px; overflow-y:auto;">
-            <table class="table table-bordered table-striped table-sm text-center">
-                <thead style="background-color:#5165ff; color:#fff;">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover tabla-biblio mb-0">
+                <thead>
                     <tr>
-                        <th>Id</th>
-                        <th>ISBN</th>
                         <th>Título</th>
                         <th>Autor</th>
                         <th>Categoría</th>
                         <th>Año</th>
                         <th>Stock</th>
-                        <?php if ($esAdmin): ?>
-                            <th>Acción</th>
-                        <?php endif; ?>
+                        <th>Acción</th>
                     </tr>
                 </thead>
                 <tbody>
-                <?php if (!empty($libros)): ?>
-                    <?php foreach ($libros as $dato): ?>
-                        <?php $id_libro = $dato["id_libro"] ?? ''; ?>
-                        <tr>
-                            <td><?php echo htmlspecialchars($id_libro); ?></td>
-                            <td><?php echo htmlspecialchars($dato['isbn'] ?? ''); ?></td>
-                            <td><?php echo htmlspecialchars($dato['titulo'] ?? ''); ?></td>
-                            <td><?php echo htmlspecialchars($dato['autor'] ?? ''); ?></td>
-                            <td><?php echo htmlspecialchars($dato['categoria'] ?? ''); ?></td>
-                            <td><?php echo htmlspecialchars($dato['anio'] ?? ''); ?></td>
-                            <td><?php echo htmlspecialchars($dato['stock'] ?? ''); ?></td>
-                            <?php if ($esAdmin): ?>
+                    <?php if (!empty($libros)): ?>
+                        <?php foreach ($libros as $libro): ?>
+                            <tr>
                                 <td>
-                                    <a class="btn btn-warning btn-sm" href="libro_modificarControlador.php?id=<?php echo urlencode($id_libro); ?>">Modificar / Eliminar</a>
+                                    <strong><?php echo htmlspecialchars($libro['titulo']); ?></strong>
+                                    <?php if (!empty($libro['descripcion'])): ?>
+                                        <br><small class="text-muted"><?php echo htmlspecialchars($libro['descripcion']); ?></small>
+                                    <?php endif; ?>
                                 </td>
-                            <?php endif; ?>
+                                <td><?php echo htmlspecialchars($libro['autor']); ?></td>
+                                <td><?php echo htmlspecialchars($libro['categoria']); ?></td>
+                                <td><?php echo htmlspecialchars($libro['anio']); ?></td>
+                                <td><?php echo (int)$libro['stock']; ?></td>
+                                <td>
+                                    <?php if ((int)$libro['stock'] > 0): ?>
+                                        <a href="prestamo_abcControlador.php?id_libro=<?php echo (int)$libro['id_libro']; ?>"
+                                           class="btn btn-sage btn-sm">Pedir préstamo</a>
+                                    <?php else: ?>
+                                        <span class="badge badge-secondary">Sin stock</span>
+                                    <?php endif; ?>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-3">
+                                No se encontraron libros con ese criterio.
+                            </td>
                         </tr>
-                    <?php endforeach; ?>
-                <?php else: ?>
-                    <tr>
-                        <td colspan="<?php echo $esAdmin ? '8' : '7'; ?>" class="text-muted py-3">
-                            No hay libros registrados o que coincidan con la búsqueda.
-                        </td>
-                    </tr>
-                <?php endif; ?>
+                    <?php endif; ?>
                 </tbody>
             </table>
         </div>
-    </form>
+    </div>
 </div>
 </body>
 </html>

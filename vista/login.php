@@ -4,55 +4,40 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="../framework/bootstrap-4.5.2-dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="../vista/estilo.css">
     <title>Acceso - Biblioteca</title>
 </head>
 <body>
-    <div class="container" style="background-color: #c5e6ff; width:70%; border: 1px solid #91a5da; margin-top: 50px;">
+<div class="container mt-5" style="max-width: 480px;">
+    <div class="p-4 caja-biblio">
+        <h4 class="text-center titulo-biblio mb-3">ACCESO BIBLIOTECA</h4>
+        <hr>
+
+        <?php if (!empty($mensaje_login)) echo $mensaje_login; ?>
+
         <form method="post" action="loginControlador.php">
-            <div class="row">
-                <div class="col-md-12 text-center pt-4">
-                    <span class="font-weight-bold" style="font-size: 24px;">ACCESO AL SISTEMA BIBLIOTECA</span>
-                </div>
+            <div class="form-group">
+                <label for="txt_usuario">Correo electrónico:</label>
+                <input id="txt_usuario" type="email" name="txt_usuario" class="form-control" required autofocus>
             </div>
 
-            <hr>
-
-            <?php
-                if (!empty($mensaje_login)) {
-                    echo $mensaje_login;
-                }
-            ?>
-
-            <div class="row mt-3">
-                <div class="col-md-12">
-                    <label for="txt_usuario">Correo electrónico:</label>
-                    <input id="txt_usuario" type="email" name="txt_usuario" class="form-control" placeholder="ejemplo@biblioteca.com" required autofocus>
-                </div>
+            <div class="form-group">
+                <label for="txt_contraseña">Contraseña:</label>
+                <input id="txt_contraseña" type="password" name="txt_contraseña" class="form-control" minlength="6" maxlength="20" required>
             </div>
 
-            <div class="row mt-3">
-                <div class="col-md-12">
-                    <label for="txt_contraseña">Contraseña:</label>
-                    <input id="txt_contraseña" type="password" name="txt_contraseña" class="form-control" placeholder="Mínimo 6 caracteres" minlength="6" maxlength="20" required>
-                </div>
+            <div class="text-center mt-4">
+                <button name="btn_ingresar" type="submit" class="btn btn-oak px-4 mr-2">Ingresar</button>
+                <button type="reset" class="btn btn-outline-secondary px-4">Limpiar</button>
             </div>
 
-            <hr>
-
-            <div class="row pt-2 pb-4 text-center">
-                <div class="col-md-12">
-                    <button style="width:140px;" name="btn_ingresar" type="submit" class="btn btn-primary mr-2">Ingresar</button>
-                    <button style="width:140px;" type="reset" class="btn btn-secondary">Limpiar</button>
-                </div>
-            </div>
-
-            <div class="row pb-3 text-center">
-                <div class="col-md-12">
-                    <span>¿No tienes cuenta? </span>
-                    <a href="registroControlador.php" class="font-weight-bold">Regístrate aquí</a>
-                </div>
+            <div class="text-center mt-3">
+                <small>¿No tienes cuenta? <a href="registroControlador.php" class="sub-acento font-weight-bold">Regístrate aquí</a></small>
+                <br>
+                <small><a href="inicio.php" class="text-muted">← Volver al inicio</a></small>
             </div>
         </form>
     </div>
+</div>
 </body>
 </html>

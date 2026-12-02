@@ -1,0 +1,50 @@
+body {
+    background-color: #E6D8C1 !important;
+    color: #3D2B1F;
+}
+
+.caja-biblio {
+    background-color: #FFFDF9;
+    border: 1px solid #D9B382;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(61, 43, 31, 0.08);
+}
+
+.titulo-biblio {
+    color: #3D2B1F;
+    font-weight: bold;
+}
+
+.sub-acento {
+    color: #8E9680;
+}
+
+.btn-oak {
+    background-color: #3D2B1F !important;
+    border-color: #3D2B1F !important;
+    color: #FFFDF9 !important;
+}
+
+.btn-sage {
+    background-color: #8E9680 !important;
+    border-color: #8E9680 !important;
+    color: #FFFDF9 !important;
+}
+
+.btn-amber {
+    background-color: #D9B382 !important;
+    border-color: #D9B382 !important;
+    color: #3D2B1F !important;
+    font-weight: 600;
+}
+
+.btn-mauve {
+    background-color: #A37C76 !important;
+    border-color: #A37C76 !important;
+    color: #FFFDF9 !important;
+}
+
+.tabla-biblio thead {
+    background-color: #3D2B1F;
+    color: #FFFDF9;
+}

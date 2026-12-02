@@ -9,23 +9,39 @@ if (!isset($_SESSION['id_usuario'])) {
 }
 
 require_once __DIR__ . '/../config/connect_db.php';
-require_once __DIR__ . '/../modelo/libroModelo.php';
+require_once __DIR__ . '/../config/BD.php';
 
-$esAdmin = isset($_SESSION['id_tipo']) && (int)$_SESSION['id_tipo'] === 1;
+$id_usuario_sesion = (int)$_SESSION['id_usuario'];
+$id_tipo_sesion    = isset($_SESSION['id_tipo']) ? (int)$_SESSION['id_tipo'] : 2;
+$parametro_busqueda = isset($_POST['txt_parametro']) ? trim($_POST['txt_parametro']) : '';
 
-$libro = new libroModelo();
-$data = ["libros" => []];
+$conexion = Conectar::conexion();
+$filtroSQL = "";
 
-if (isset($_POST['btn_buscar']) && !empty(trim($_POST['txt_parametro'] ?? ''))) {
-    $parametro = trim($_POST['txt_parametro']);
-    if (method_exists($libro, 'buscar_libros')) {
-        $data["libros"] = $libro->buscar_libros($parametro);
-    } else {
-        $data["libros"] = $libro->get_libros();
+if ($parametro_busqueda !== '') {
+    $seguro = $conexion->real_escape_string($parametro_busqueda);
+    $filtroSQL = " WHERE l.titulo LIKE '%$seguro%'
+                   OR l.isbn LIKE '%$seguro%'
+                   OR c.nombre LIKE '%$seguro%'
+                   OR CONCAT(a.nombres, ' ', a.apellidos) LIKE '%$seguro%' ";
+}
+
+$sqlLibros = "SELECT l.id_libro, l.isbn, l.titulo, l.anio, l.stock, l.descripcion,
+                     c.nombre AS categoria,
+                     CONCAT(a.nombres, ' ', a.apellidos) AS autor
+              FROM libros l
+              INNER JOIN categorias c ON l.id_categoria = c.id_categoria
+              INNER JOIN autores a ON l.id_autor = a.id_autor
+              $filtroSQL
+              ORDER BY l.titulo ASC";
+
+$resLibros = $conexion->query($sqlLibros);
+$libros = [];
+
+if ($resLibros) {
+    while ($fila = $resLibros->fetch_assoc()) {
+        $libros[] = $fila;
     }
-} else {
-    $data["libros"] = $libro->get_libros();
 }
 
 require_once __DIR__ . '/../vista/buscador_libro.php';
-?>
