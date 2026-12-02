@@ -1,4 +1,3 @@
 <?php
-    header("Location: controlador/loginControlador.php");
-    exit();
-?>
+header("Location: vista/inicio.php");
+exit;

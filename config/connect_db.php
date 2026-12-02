@@ -1,5 +1,5 @@
 <?php
-    class Conectar{
+    class conectar{
         public static function conexion(){
             $servidor = "localhost";
             $usuario = "root";
